@@ -1465,6 +1465,27 @@ if(document.readyState === "loading"){
     return `<div class="event-card"><h4>${tourney.name}</h4>${metaHtml}${sectionsHtml}${linkHtml}</div>`;
   }
 
+  function parseEventDate(dateStr){
+    if(!dateStr) return -Infinity;
+    const norm = String(dateStr)
+      .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+      .replace(/[／－‐−]/g, '/')
+      .trim();
+    const m = norm.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    if(!m) return -Infinity;
+    return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+
+  function sortTournamentsDesc(list){
+    return list
+      .map((t, idx) => ({ t, idx, ts: parseEventDate(t && t.date) }))
+      .sort((a, b) => {
+        if(b.ts !== a.ts) return b.ts - a.ts;
+        return a.idx - b.idx;
+      })
+      .map(x => x.t);
+  }
+
   function applyData(data){
     if(!data || !data.results || typeof data.results !== "object") return;
     const baseAccordion2026 = document.getElementById("results-accordion-container");
@@ -1477,7 +1498,9 @@ if(document.readyState === "loading"){
       const tourneyList = data.results[year];
       if(!Array.isArray(tourneyList) || tourneyList.length === 0) return;
 
-      const renderedCards = tourneyList.map(renderTournamentCard).filter(c => c.length > 0).join("");
+      // 開催日の降順（新しい大会が上）に自動ソート
+      const sortedList = sortTournamentsDesc(tourneyList);
+      const renderedCards = sortedList.map(renderTournamentCard).filter(c => c.length > 0).join("");
       if(!renderedCards) return; // 有効なカードが1件もなければスキップ
 
       const targetId = "a" + year;
