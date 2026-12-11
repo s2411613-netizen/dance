@@ -13,8 +13,32 @@ param(
 $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ConfigFile = Join-Path $ScriptDir "ftp_config.local.json"
-$PasswordFile = Join-Path $ScriptDir "ftp_password.local.dat"
+
+# ルートディレクトリ・ソースディレクトリ（src/）・設定ファイル保存場所の特定
+if (Test-Path (Join-Path $ScriptDir "src")) {
+    $RootDir = $ScriptDir
+    $SourceDir = Join-Path $ScriptDir "src"
+    $ConfigDir = Join-Path $ScriptDir "scripts"
+    if (-not (Test-Path $ConfigDir)) { $ConfigDir = $ScriptDir }
+} else {
+    $RootDir = Split-Path -Parent $ScriptDir
+    $SourceDir = Join-Path $RootDir "src"
+    $ConfigDir = $ScriptDir
+}
+
+if (-not (Test-Path $SourceDir)) {
+    Write-Host "[ERROR] 公開対象ソースディレクトリ '$SourceDir' が見つかりません。" -ForegroundColor Red
+    exit 1
+}
+
+$ConfigFile = Join-Path $ConfigDir "ftp_config.local.json"
+if (-not (Test-Path $ConfigFile)) {
+    $ConfigFile = Join-Path $RootDir "ftp_config.local.json"
+}
+$PasswordFile = Join-Path $ConfigDir "ftp_password.local.dat"
+if (-not (Test-Path $PasswordFile)) {
+    $PasswordFile = Join-Path $RootDir "ftp_password.local.dat"
+}
 
 # 1. 設定ファイルの読み込み（存在する場合）
 $HostName = "post-5.cc.uec.ac.jp"
@@ -61,12 +85,12 @@ $BlockedNames = @(
 function Get-UploadEligibility {
     param([System.IO.FileInfo]$file)
 
-    $relative = $file.FullName.Substring($ScriptDir.Length).TrimStart("\", "/")
+    $relative = $file.FullName.Substring($SourceDir.Length).TrimStart("\", "/")
     $segments = $relative.Split([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
 
     # 隠しディレクトリ・特殊ディレクトリの除外
     foreach ($seg in $segments) {
-        if ($seg.StartsWith(".") -or $seg -in @("access_log", "secrets", "node_modules")) {
+        if ($seg.StartsWith(".") -or $seg -in @("access_log", "secrets", "node_modules", "archive")) {
             return @{ Allowed = $false; RelativePath = $relative; Reason = "隠し・除外ディレクトリ ($seg)" }
         }
     }
@@ -114,9 +138,14 @@ if ($Files -and $Files.Count -gt 0) {
 
     foreach ($relPath in $TargetFileList) {
         if ([string]::IsNullOrWhiteSpace($relPath)) { continue }
-        $fullPath = Join-Path $ScriptDir $relPath
+        # "src/" や "src\" が先頭についている場合はトリムして正規化
+        $cleanRel = $relPath.TrimStart("\", "/")
+        if ($cleanRel.StartsWith("src/", [System.StringComparison]::OrdinalIgnoreCase) -or $cleanRel.StartsWith("src\", [System.StringComparison]::OrdinalIgnoreCase)) {
+            $cleanRel = $cleanRel.Substring(4).TrimStart("\", "/")
+        }
+        $fullPath = Join-Path $SourceDir $cleanRel
         if (-not (Test-Path $fullPath -PathType Leaf)) {
-            Write-Host "[ERROR] 指定されたファイル '$relPath' がローカルに存在しません。" -ForegroundColor Red
+            Write-Host "[ERROR] 指定されたファイル '$relPath' が '$SourceDir' 配下に存在しません。" -ForegroundColor Red
             exit 1
         }
         $fileInfo = Get-Item $fullPath
@@ -128,8 +157,8 @@ if ($Files -and $Files.Count -gt 0) {
         $UploadFiles += $check
     }
 } else {
-    # 全ファイル自動収集モード
-    $AllFiles = Get-ChildItem -Path $ScriptDir -Recurse -File
+    # 全ファイル自動収集モード（src/ 配下のみを走査）
+    $AllFiles = Get-ChildItem -Path $SourceDir -Recurse -File
     foreach ($file in $AllFiles) {
         $check = Get-UploadEligibility -file $file
         if ($check.Allowed) {
@@ -147,7 +176,8 @@ if ($DryRun) {
     Write-Host "==========================================" -ForegroundColor Cyan
     Write-Host "  FTP デプロイ Dry-Run（事前確認モード）" -ForegroundColor Cyan
     Write-Host "==========================================" -ForegroundColor Cyan
-    Write-Host "接続先予定 : ftp://$HostName$RemoteRoot" -ForegroundColor Gray
+    Write-Host "アップロード元 : $SourceDir" -ForegroundColor Gray
+    Write-Host "接続先予定     : ftp://$HostName$RemoteRoot" -ForegroundColor Gray
     if ($Files -and $Files.Count -gt 0) {
         Write-Host "実行モード : 個別ファイル指定モード ($($UploadFiles.Count) 件)" -ForegroundColor Yellow
     } else {

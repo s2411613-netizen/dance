@@ -35,3 +35,6 @@ Untitled-1.html
 Untitled*.html
 *.tmp
 *.bak
+
+# Local live server backups
+archive/live_backup_*/

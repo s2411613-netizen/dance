@@ -81,6 +81,66 @@ section{
   border-radius:16px;
 }
 
+/* 新歓動画スライダー */
+.video-slider-box {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.video-slide-item {
+  display: none;
+}
+.video-slide-item.active {
+  display: block;
+  animation: videoFade 0.4s ease;
+}
+@keyframes videoFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.video-caption-bar {
+  margin-top: 14px;
+  text-align: center;
+}
+.video-caption-bar h4 {
+  font-size: 20px;
+  color: #0d2c54;
+  margin-bottom: 6px;
+}
+.video-caption-bar p {
+  font-size: 14px;
+  color: #555;
+}
+.video-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin-top: 16px;
+}
+.video-ctrl-btn {
+  background: #0d2c54;
+  color: #fff;
+  border: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  transition: 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.video-ctrl-btn:hover {
+  background: #d4af37;
+  color: #000;
+}
+.video-counter {
+  font-weight: bold;
+  color: #0d2c54;
+  font-size: 15px;
+}
+
 .schedule-images{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
@@ -445,7 +505,7 @@ footer{
 <section class="fade">
 <h3 class="section-title">新歓動画</h3>
 
-<div class="video">
+<div class="video" id="recruit-video-container">
 <iframe
   src="https://www.youtube.com/embed/HnyBhcjYAdI"
   title="新歓動画"
@@ -462,12 +522,12 @@ footer{
 <div class="schedule-images">
 <div class="schedule-card">
 <h4>電通大 新歓予定表</h4>
-<img src="uec-schedule.jpg" alt="電通大新歓予定表">
+<img src="uec-schedule.jpg" alt="電通大新歓予定表" data-image-key="uec-schedule">
 </div>
 
 <div class="schedule-card">
 <h4>日女体大 新歓予定表</h4>
-<img src="jwcpe-schedule.jpg" alt="日女体大新歓予定表">
+<img src="jwcpe-schedule.jpg" alt="日女体大新歓予定表" data-image-key="jwcpe-schedule">
 </div>
 </div>
 </section>
@@ -589,6 +649,102 @@ document.addEventListener('DOMContentLoaded', () => {
 window.addEventListener('scroll', checkFade);
 window.addEventListener('load', checkFade);
 
+/* ===== スプレッドシート CMS 自動連携（新歓動画・画像） ===== */
+(function(){
+  const CMS_API = "https://script.google.com/macros/s/AKfycbzebGYEbJkzCQdGULWV9bpE8-pRiCsqkjeeNZSkU8mCE8jAk_gWa4hNuquwXz9AW49G/exec";
+  const CACHE_KEY = "uec_dance_cms_data";
+
+  function extractYouTubeId(url){
+    if(!url) return "";
+    const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([\w-]{11})/);
+    return match ? match[1] : "";
+  }
+
+  let videoIndex = 0;
+  let videoList = [];
+
+  window.changeRecruitVideo = function(delta){
+    if(videoList.length <= 1) return;
+    const slides = document.querySelectorAll(".video-slide-item");
+    if(!slides.length) return;
+    slides[videoIndex].classList.remove("active");
+    videoIndex = (videoIndex + delta + videoList.length) % videoList.length;
+    slides[videoIndex].classList.add("active");
+    const counter = document.getElementById("recruit-video-counter");
+    if(counter) counter.textContent = `${videoIndex + 1} / ${videoList.length}`;
+  };
+
+  function applyData(data){
+    if(!data) return;
+
+    // 1. スケジュール画像などの反映
+    if(data.images && typeof data.images === "object"){
+      document.querySelectorAll("[data-image-key]").forEach(img => {
+        const key = img.getAttribute("data-image-key");
+        const imgData = data.images[key];
+        if(imgData && imgData.url){
+          img.src = imgData.url;
+          if(imgData.alt) img.alt = imgData.alt;
+        }
+      });
+    }
+
+    // 2. 新歓動画スライダーの反映
+    if(Array.isArray(data.videos) && data.videos.length > 0){
+      const container = document.getElementById("recruit-video-container");
+      if(!container) return;
+
+      videoList = data.videos;
+      videoIndex = 0;
+
+      let sliderHtml = '<div class="video-slider-box">';
+      videoList.forEach((v, idx) => {
+        const ytid = extractYouTubeId(v.url);
+        sliderHtml += `
+          <div class="video-slide-item ${idx === 0 ? 'active' : ''}">
+            <iframe src="https://www.youtube.com/embed/${ytid}" title="${v.title}" allowfullscreen></iframe>
+            <div class="video-caption-bar">
+              <h4>${v.title}</h4>
+              ${v.detail ? `<p>${v.detail}</p>` : ''}
+            </div>
+          </div>
+        `;
+      });
+      sliderHtml += '</div>';
+
+      if(videoList.length > 1){
+        sliderHtml += `
+          <div class="video-controls">
+            <button class="video-ctrl-btn" onclick="changeRecruitVideo(-1)" aria-label="前の動画">◀</button>
+            <span class="video-counter" id="recruit-video-counter">1 / ${videoList.length}</span>
+            <button class="video-ctrl-btn" onclick="changeRecruitVideo(1)" aria-label="次の動画">▶</button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = sliderHtml;
+    }
+  }
+
+  // キャッシュがあれば即時適用
+  const cached = sessionStorage.getItem(CACHE_KEY);
+  if(cached){
+    try { applyData(JSON.parse(cached)); } catch(e){}
+  }
+
+  // 最新データの非同期フェッチ
+  fetch(CMS_API)
+    .then(res => res.json())
+    .then(data => {
+      if(data && data.status === "success"){
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        applyData(data);
+      }
+    })
+    .catch(err => {
+      console.log("CMS recruit load fallback:", err);
+    });
+})();
 </script>
 
 </body>

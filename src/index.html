@@ -499,7 +499,7 @@ footer{
 
   section{
     padding:35px 5%;
-    margin:14px autosave("ellipse.jpg");;
+    margin:14px auto;
     border-radius:12px;
   }
 
@@ -664,7 +664,7 @@ footer{
 </section>
 <section class="fade">
 <h2 class="section-title">Information</h2>
-<ul class="news-list">
+<ul class="news-list" id="information-list">
 <li>2026/8/30　<a href="results.html">大会結果を更新しました</a></li>
 <li>2026/8/30　新ホームページを公開しました</li>
 <li>2026/8/30　旧ホームページをアーカイブしました</li>
@@ -678,7 +678,7 @@ footer{
   <div class="slider-track">
 
     <div class="slide">
-      <img src="team.jpg" alt="部活動の様子">
+      <img src="team.jpg" alt="部活動の様子" data-image-key="team">
       <div class="slide-text">
         <h4 class="dance-title">競技ダンス研究部について</h4>
         <div class="dance-desc">
@@ -690,7 +690,7 @@ footer{
     </div>
 
     <div class="slide">
-      <img src="W2026.jpg" alt="Waltz">
+      <img src="W2026.jpg" alt="Waltz" data-image-key="W">
       <div class="slide-text">
         <h4 class="dance-title">Waltz</h4>
         <div class="dance-desc">
@@ -698,13 +698,13 @@ footer{
           <p>ゆったりとした3拍子で、大きくなめらかに踊るのが特徴です。</p>
           <p><p>
           <p><p>
-          <p>写真:佐藤・安藤組<p>
+          <p data-caption-key="W">写真:佐藤・安藤組<p>
         </div>
       </div>
     </div>
 
     <div class="slide">
-      <img src="T2026.jpg" alt="Tango">
+      <img src="T2026.jpg" alt="Tango" data-image-key="T">
       <div class="slide-text">
         <h4 class="dance-title">Tango</h4>
         <div class="dance-desc">
@@ -712,13 +712,13 @@ footer{
           <p>止まる動きとキレのあるアクションで、緊張感のある雰囲気を表現します。</p>
           <p><p>
           <p><p>
-          <p>写真:堀部・徳嶽組<p>
+          <p data-caption-key="T">写真:堀部・徳嶽組<p>
         </div>
       </div>
     </div>
 
     <div class="slide">
-      <img src="Vw2026.jpg" alt="Viennese Waltz">
+      <img src="Vw2026.jpg" alt="Viennese Waltz" data-image-key="Vw">
       <div class="slide-text">
         <h4 class="dance-title">Viennese Waltz</h4>
         <div class="dance-desc">
@@ -726,13 +726,13 @@ footer{
           <p>華やかさとスピード感があり、フロアを大きく使って踊ります。</p>
           <p><p>
           <p><p>
-          <p>写真:武市・石毛組<p>
+          <p data-caption-key="Vw">写真:武市・石毛組<p>
         </div>
       </div>
     </div>
 
     <div class="slide">
-      <img src="F2026.jpg" alt="Slow Foxtrot">
+      <img src="F2026.jpg" alt="Slow Foxtrot" data-image-key="F">
       <div class="slide-text">
         <h4 class="dance-title">Slow Foxtrot</h4>
         <div class="dance-desc">
@@ -740,13 +740,13 @@ footer{
           <p>上品で落ち着いた雰囲気があり、技術力が問われるダンスです。</p>
           <p><p>
           <p><p>
-          <p>写真:柏本・佐々木組<p>
+          <p data-caption-key="F">写真:柏本・佐々木組<p>
         </div>
       </div>
     </div>
 
     <div class="slide">
-      <img src="Q2026.jpg" alt="Quickstep">
+      <img src="Q2026.jpg" alt="Quickstep" data-image-key="Q">
       <div class="slide-text">
         <h4 class="dance-title">Quickstep</h4>
         <div class="dance-desc">
@@ -754,13 +754,13 @@ footer{
           <p>速いテンポの中で、跳ねるような動きや楽しい表現が魅力です。</p>
           <p><p>
           <p><p>
-          <p>写真:八木・佐久間組<p>
+          <p data-caption-key="Q">写真:八木・佐久間組<p>
         </div>
       </div>
     </div>
 
     <div class="slide">
-      <img src="C2026.jpg" alt="Cha Cha Cha">
+      <img src="C2026.jpg" alt="Cha Cha Cha" data-image-key="C">
       <div class="slide-text">
         <h4 class="dance-title">Cha Cha Cha</h4>
         <div class="dance-desc">
@@ -768,13 +768,13 @@ footer{
           <p>歯切れのよいステップと楽しい表現で、見ていて元気になれるダンスです。</p>
           <p><p>
           <p><p>
-          <p>写真:沼田・和田組<p>
+          <p data-caption-key="C">写真:沼田・和田組<p>
         </div>
       </div>
     </div>
 
     <div class="slide">
-      <img src="S2026.jpg" alt="Samba">
+      <img src="S2026.jpg" alt="Samba" data-image-key="S">
       <div class="slide-text">
         <h4 class="dance-title">Samba</h4>
         <div class="dance-desc">
@@ -782,13 +782,13 @@ footer{
           <p>躍動感があり、エネルギッシュで明るい雰囲気を表現します。</p>
           <p><p>
           <p><p>
-          <p>写真:稲葉・樋口組<p>
+          <p data-caption-key="S">写真:稲葉・樋口組<p>
         </div>
       </div>
     </div>
 
     <div class="slide">
-      <img src="R2026.jpg" alt="Rumba">
+      <img src="R2026.jpg" alt="Rumba" data-image-key="R">
       <div class="slide-text">
         <h4 class="dance-title">Rumba</h4>
         <div class="dance-desc">
@@ -796,13 +796,13 @@ footer{
           <p>ゆったりしたテンポの中で、男女の駆け引きや表情を丁寧に見せます。</p>
           <p><p>
           <p><p>
-          <p>写真:渡辺・伊藤組<p>
+          <p data-caption-key="R">写真:渡辺・伊藤組<p>
         </div>
       </div>
     </div>
 
     <div class="slide">
-      <img src="P2026.jpg" alt="Paso Doble">
+      <img src="P2026.jpg" alt="Paso Doble" data-image-key="P">
       <div class="slide-text">
         <h4 class="dance-title">Paso Doble</h4>
         <div class="dance-desc">
@@ -810,13 +810,13 @@ footer{
           <p>堂々としたポーズや迫力ある動きで、ドラマチックに踊ります。</p>
           <p><p>
           <p><p>
-          <p>写真:松井・金田組<p>
+          <p data-caption-key="P">写真:松井・金田組<p>
         </div>
       </div>
     </div>
 
     <div class="slide">
-      <img src="J2026.jpg" alt="Jive">
+      <img src="J2026.jpg" alt="Jive" data-image-key="J">
       <div class="slide-text">
         <h4 class="dance-title">Jive</h4>
         <div class="dance-desc">
@@ -824,13 +824,13 @@ footer{
           <p>軽快なキックや跳ねる動きが多く、最後まで勢いのあるダンスです。</p>
           <p><p>
           <p><p>
-          <p>写真:安田・池田組<p>
+          <p data-caption-key="J">写真:安田・池田組<p>
         </div>
       </div>
     </div>
 
     <div class="slide">
-      <img src="FM1.jpg" alt="フォーメーション">
+      <img src="FM1.jpg" alt="フォーメーション" data-image-key="FM">
       <div class="slide-text">
         <h4 class="dance-title">フォーメーション（FM）</h4>
         <div class="dance-desc">
@@ -1044,6 +1044,75 @@ document.addEventListener('DOMContentLoaded', () => {
 
 window.addEventListener('scroll', checkFade);
 window.addEventListener('load', checkFade);
+
+/* ===== スプレッドシート CMS 自動連携 ===== */
+(function(){
+  const CMS_API = "https://script.google.com/macros/s/AKfycbzebGYEbJkzCQdGULWV9bpE8-pRiCsqkjeeNZSkU8mCE8jAk_gWa4hNuquwXz9AW49G/exec";
+  const CACHE_KEY = "uec_dance_cms_data";
+
+  function applyData(data){
+    if(!data) return;
+
+    // 1. Information（お知らせ）の反映
+    if(Array.isArray(data.information) && data.information.length > 0){
+      const infoList = document.getElementById("information-list");
+      if(infoList){
+        infoList.innerHTML = "";
+        data.information.forEach(item => {
+          const li = document.createElement("li");
+          let content = item.date ? `${item.date}　` : "";
+          if(item.url && item.url !== "（空欄ならリンクなし）" && item.url.trim() !== ""){
+            const isExternal = item.url.startsWith("http");
+            content += `<a href="${item.url}"${isExternal ? ' target="_blank" rel="noopener"' : ''}>${item.title}</a>`;
+          } else {
+            content += item.title;
+          }
+          li.innerHTML = content;
+          infoList.appendChild(li);
+        });
+      }
+    }
+
+    // 2. 写真・キャプションの反映（新ID: W と 旧ID: W2026 の両方に自動対応）
+    if(data.images && typeof data.images === "object"){
+      document.querySelectorAll("[data-image-key]").forEach(img => {
+        const key = img.getAttribute("data-image-key");
+        const imgData = data.images[key] || data.images[key + "2026"] || data.images[key.replace("2026", "")];
+        if(imgData && imgData.url){
+          img.src = imgData.url;
+          if(imgData.alt) img.alt = imgData.alt;
+        }
+      });
+
+      document.querySelectorAll("[data-caption-key]").forEach(cap => {
+        const key = cap.getAttribute("data-caption-key");
+        const imgData = data.images[key] || data.images[key + "2026"] || data.images[key.replace("2026", "")];
+        if(imgData && imgData.caption){
+          cap.textContent = imgData.caption;
+        }
+      });
+    }
+  }
+
+  // キャッシュがあれば即時適用（チラつき防止）
+  const cached = sessionStorage.getItem(CACHE_KEY);
+  if(cached){
+    try { applyData(JSON.parse(cached)); } catch(e){}
+  }
+
+  // 最新データの非同期フェッチ
+  fetch(CMS_API)
+    .then(res => res.json())
+    .then(data => {
+      if(data && data.status === "success"){
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        applyData(data);
+      }
+    })
+    .catch(err => {
+      console.log("CMS load fallback (offline or network error):", err);
+    });
+})();
 </script>
 
 </body>

@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【動作確認用】スプレッドシートCMS プレビューテスト</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: #f0f2f5;
+  color: #333;
+  line-height: 1.6;
+  padding-bottom: 60px;
+}
+
+header {
+  background: #0d2c54;
+  color: #fff;
+  padding: 20px 5%;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+h1 {
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge {
+  font-size: 11px;
+  background: #d4af37;
+  color: #000;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.control-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn {
+  background: #d4af37;
+  color: #000;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+  font-size: 14px;
+}
+
+.btn:hover {
+  background: #c29d2b;
+  transform: translateY(-1px);
+}
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-loading { background: #fff3cd; color: #856404; }
+.status-success { background: #d4edda; color: #155724; }
+.status-error { background: #f8d7da; color: #721c24; }
+
+.container {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
+
+/* タブナビゲーション */
+.tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 2px solid #ddd;
+  margin-bottom: 25px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.tab-btn {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-bottom: none;
+  padding: 12px 20px;
+  border-radius: 10px 10px 0 0;
+  font-size: 15px;
+  font-weight: bold;
+  color: #555;
+  cursor: pointer;
+  transition: 0.2s;
+  white-space: nowrap;
+}
+
+.tab-btn.active {
+  background: #0d2c54;
+  color: #fff;
+  border-color: #0d2c54;
+}
+
+.tab-content {
+  display: none;
+  background: #fff;
+  padding: 30px;
+  border-radius: 0 14px 14px 14px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+
+.tab-content.active {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* セクションタイトル */
+.section-title {
+  font-size: 24px;
+  color: #0d2c54;
+  border-left: 6px solid #d4af37;
+  padding-left: 14px;
+  margin-bottom: 20px;
+}
+
+.desc-text {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+/* --- シート1: 大会結果（短冊UI） --- */
+.accordion {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.accordion-btn {
+  width: 100%;
+  background: #0d2c54;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: left;
+  padding: 14px 20px;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.accordion-btn:hover {
+  background: #153e75;
+}
+
+.accordion-content {
+  padding: 20px;
+  background: #fafafa;
+}
+
+.event-card {
+  background: #fff;
+  border: 1px solid #e1e4e8;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+
+.event-card h4 {
+  font-size: 19px;
+  color: #0d2c54;
+  margin-bottom: 12px;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 8px;
+}
+
+.event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 14px;
+  background: #f7f9fc;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+.result-subtitle {
+  font-size: 15px;
+  font-weight: bold;
+  color: #0d2c54;
+  margin: 14px 0 8px 0;
+  padding-left: 8px;
+  border-left: 4px solid #d4af37;
+}
+
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.result-table th, .result-table td {
+  border: 1px solid #e0e0e0;
+  padding: 9px 12px;
+  text-align: left;
+}
+
+.result-table th {
+  background: #f0f4f8;
+  color: #0d2c54;
+}
+
+.event-link {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 16px;
+  background: #d4af37;
+  color: #000;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.event-link:hover {
+  background: #bfa130;
+}
+
+/* --- シート2: 写真管理プレビュー --- */
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.image-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fafafa;
+}
+
+.image-preview {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  background: #eee;
+  display: block;
+}
+
+.image-info {
+  padding: 12px 14px;
+}
+
+.image-key {
+  font-weight: bold;
+  color: #0d2c54;
+  font-size: 15px;
+}
+
+.image-caption {
+  font-size: 12px;
+  color: #666;
+  margin-top: 4px;
+}
+
+/* --- シート3: Information（お知らせ） --- */
+.news-list {
+  list-style: none;
+}
+
+.news-list li {
+  padding: 14px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 15px;
+  display: flex;
+  gap: 15px;
+}
+
+.news-date {
+  color: #888;
+  font-weight: 500;
+  min-width: 95px;
+}
+
+.news-list a {
+  color: #0d2c54;
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+/* --- シート4: 新歓動画スライダー --- */
+.video-slider-container {
+  position: relative;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.video-slide {
+  display: none;
+  background: #000;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+
+.video-slide.active {
+  display: block;
+  animation: fadeIn 0.4s ease;
+}
+
+.video-iframe-wrapper {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+}
+
+.video-iframe-wrapper iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.video-caption-box {
+  background: #fff;
+  padding: 16px 20px;
+  border: 1px solid #ddd;
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+}
+
+.video-caption-box h4 {
+  font-size: 18px;
+  color: #0d2c54;
+  margin-bottom: 6px;
+}
+
+.video-caption-box p {
+  font-size: 14px;
+  color: #666;
+}
+
+.slider-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.slider-btn {
+  background: #0d2c54;
+  color: #fff;
+  border: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  transition: 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slider-btn:hover {
+  background: #d4af37;
+  color: #000;
+}
+
+.slider-indicator {
+  font-size: 14px;
+  font-weight: bold;
+  color: #555;
+}
+
+/* 空状態ガイダンス */
+.empty-box {
+  text-align: center;
+  padding: 40px 20px;
+  background: #fcfcfc;
+  border: 2px dashed #ddd;
+  border-radius: 12px;
+  color: #777;
+}
+
+.empty-box p {
+  margin-bottom: 10px;
+}
+
+/* Raw JSON Viewer */
+pre.json-view {
+  background: #282c34;
+  color: #abb2bf;
+  padding: 18px;
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 13px;
+  max-height: 400px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>
+      競技ダンス部 Webサイト
+      <span class="badge">CMSプレビュー確認用</span>
+    </h1>
+    <div class="control-bar">
+      <div id="status-badge" class="status-badge status-loading">
+        ● 接続中...
+      </div>
+      <button class="btn" onclick="fetchData()">🔄 再読み込み</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- タブナビゲーション -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-results', this)">🏆 大会結果 (短冊UI)</button>
+    <button class="tab-btn" onclick="switchTab('tab-images', this)">🖼 写真管理</button>
+    <button class="tab-btn" onclick="switchTab('tab-info', this)">📢 Information</button>
+    <button class="tab-btn" onclick="switchTab('tab-videos', this)">🎬 新歓動画 (スライドUI)</button>
+    <button class="tab-btn" onclick="switchTab('tab-raw', this)">⚙️ 生データ (JSON)</button>
+  </div>
+
+  <!-- タブ1: 大会結果 -->
+  <div id="tab-results" class="tab-content active">
+    <h2 class="section-title">大会結果プレビュー</h2>
+    <p class="desc-text">スプレッドシート「大会結果」シートのデータが、本番サイト（results.html）と同じ短冊形式でリアルタイムに展開されます。</p>
+    <div id="results-container"></div>
+  </div>
+
+  <!-- タブ2: 写真管理 -->
+  <div id="tab-images" class="tab-content">
+    <h2 class="section-title">登録写真プレビュー</h2>
+    <p class="desc-text">スプレッドシート「写真管理」に登録されたGoogleドライブや各種画像URLが正しく読み込めているかテストします。</p>
+    <div id="images-container" class="image-grid"></div>
+  </div>
+
+  <!-- タブ3: Information -->
+  <div id="tab-info" class="tab-content">
+    <h2 class="section-title">Information（お知らせ）プレビュー</h2>
+    <p class="desc-text">トップページ（index.html）の Information セクションに表示されるお知らせ一覧です。</p>
+    <ul id="info-container" class="news-list"></ul>
+  </div>
+
+  <!-- タブ4: 新歓動画 -->
+  <div id="tab-videos" class="tab-content">
+    <h2 class="section-title">新歓動画プレビュー (スライド形式)</h2>
+    <p class="desc-text">新歓ページ（recruit.html）向けに、複数の動画を矢印ボタン（◀ / ▶）で切り替えられるカルーセルUIです。</p>
+    <div id="videos-container"></div>
+  </div>
+
+  <!-- タブ5: 生データ -->
+  <div id="tab-raw" class="tab-content">
+    <h2 class="section-title">スプレッドシート受信データ (Raw JSON)</h2>
+    <p class="desc-text">Google Apps Script から実際に返ってきた最新データです。デバッグやデータ構造の確認に使用できます。</p>
+    <pre id="raw-json" class="json-view">Loading...</pre>
+  </div>
+
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzebGYEbJkzCQdGULWV9bpE8-pRiCsqkjeeNZSkU8mCE8jAk_gWa4hNuquwXz9AW49G/exec";
+
+let currentVideoIndex = 0;
+let videoList = [];
+
+// タブ切り替え
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+// YouTubeのURLからVideo IDを抽出
+function extractYouTubeId(url) {
+  if (!url) return "";
+  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([\w-]{11})/);
+  return match ? match[1] : "";
+}
+
+// データ取得とレンダリング
+async function fetchData() {
+  const badge = document.getElementById("status-badge");
+  badge.className = "status-badge status-loading";
+  badge.innerHTML = "● 接続中...";
+
+  try {
+    const res = await fetch(API_URL);
+    if (!res.ok) throw new Error("HTTP Status " + res.status);
+    const data = await res.json();
+
+    badge.className = "status-badge status-success";
+    const dateStr = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString('ja-JP') : "受信完了";
+    badge.innerHTML = `✔ 接続成功 (${dateStr})`;
+
+    document.getElementById("raw-json").textContent = JSON.stringify(data, null, 2);
+
+    renderResults(data.results || {});
+    renderImages(data.images || {});
+    renderInformation(data.information || []);
+    renderVideos(data.videos || []);
+
+  } catch (err) {
+    badge.className = "status-badge status-error";
+    badge.innerHTML = "✖ 取得失敗";
+    document.getElementById("raw-json").textContent = "エラーが発生しました:\n" + err.toString();
+    console.error(err);
+  }
+}
+
+// 1. 大会結果（短冊UI）の描画
+function renderResults(results) {
+  const container = document.getElementById("results-container");
+  container.innerHTML = "";
+
+  const years = Object.keys(results).sort().reverse();
+  if (years.length === 0) {
+    container.innerHTML = `
+      <div class="empty-box">
+        <p>🏆 <strong>大会結果データがまだありません</strong></p>
+        <p>スプレッドシートの「大会結果」シートに大会名や結果を入力すると、ここに短冊形式で表示されます。</p>
+      </div>`;
+    return;
+  }
+
+  years.forEach(year => {
+    const accordion = document.createElement("div");
+    accordion.className = "accordion";
+
+    const btn = document.createElement("button");
+    btn.className = "accordion-btn";
+    btn.innerHTML = `<span>▶ ${year}年度</span><span>${results[year].length} 大会</span>`;
+    
+    const content = document.createElement("div");
+    content.className = "accordion-content";
+
+    results[year].forEach(tourney => {
+      const card = document.createElement("div");
+      card.className = "event-card";
+
+      let metaHtml = `<div class="event-meta">`;
+      if (tourney.date) metaHtml += `<span>📅 日時: ${tourney.date}</span>`;
+      if (tourney.place) metaHtml += `<span>📍 場所: ${tourney.place}</span>`;
+      if (tourney.teamRank) metaHtml += `<span>🎖 団体の部: <strong>${tourney.teamRank}</strong></span>`;
+      if (tourney.fmRank) metaHtml += `<span>🌟 FMの部: <strong>${tourney.fmRank}</strong></span>`;
+      metaHtml += `</div>`;
+
+      let sectionsHtml = "";
+      (tourney.sections || []).forEach(sec => {
+        sectionsHtml += `<div class="result-subtitle">${sec.subtitle}</div>`;
+        sectionsHtml += `<table class="result-table"><tr><th>種目</th><th>カップル</th><th>成績</th></tr>`;
+        sec.rows.forEach(r => {
+          sectionsHtml += `<tr><td>${r.item || "-"}</td><td>${r.couple || "-"}</td><td>${r.rank || "-"}</td></tr>`;
+        });
+        sectionsHtml += `</table>`;
+      });
+
+      let linkHtml = "";
+      if (tourney.videoUrl) {
+        linkHtml = `<a class="event-link" href="${tourney.videoUrl}" target="_blank">▶ 試合動画を見る</a>`;
+      }
+
+      card.innerHTML = `<h4>${tourney.name}</h4>${metaHtml}${sectionsHtml}${linkHtml}`;
+      content.appendChild(card);
+    });
+
+    btn.onclick = () => {
+      content.style.display = content.style.display === "none" ? "block" : "none";
+    };
+
+    accordion.appendChild(btn);
+    accordion.appendChild(content);
+    container.appendChild(accordion);
+  });
+}
+
+// 2. 写真管理の描画
+function renderImages(images) {
+  const container = document.getElementById("images-container");
+  container.innerHTML = "";
+
+  const keys = Object.keys(images);
+  if (keys.length === 0) {
+    container.innerHTML = `
+      <div class="empty-box" style="grid-column: 1 / -1;">
+        <p>🖼 <strong>登録写真がまだありません</strong></p>
+        <p>スプレッドシートの「写真管理」シートに画像識別ID（例: W2026, team）とGoogleドライブURLを登録してください。</p>
+      </div>`;
+    return;
+  }
+
+  keys.forEach(k => {
+    const item = images[k];
+    const card = document.createElement("div");
+    card.className = "image-card";
+    card.innerHTML = `
+      <img class="image-preview" src="${item.url}" alt="${item.alt || k}" onerror="this.src='';this.alt='画像読み込み失敗';">
+      <div class="image-info">
+        <div class="image-key">識別ID: ${k}</div>
+        <div class="image-caption">${item.caption || item.alt || "説明なし"}</div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// 3. Informationの描画
+function renderInformation(infoList) {
+  const container = document.getElementById("info-container");
+  container.innerHTML = "";
+
+  if (infoList.length === 0) {
+    container.innerHTML = `
+      <div class="empty-box">
+        <p>📢 <strong>お知らせデータがまだありません</strong></p>
+        <p>スプレッドシートの「Information」シートに日程や題名を入力してください。</p>
+      </div>`;
+    return;
+  }
+
+  infoList.forEach(item => {
+    const li = document.createElement("li");
+    const linkHtml = item.url ? `<a href="${item.url}" target="_blank">${item.title}</a>` : `<span>${item.title}</span>`;
+    li.innerHTML = `<span class="news-date">${item.date}</span>${linkHtml}`;
+    container.appendChild(li);
+  });
+}
+
+// 4. 新歓動画（スライダーUI）の描画
+function renderVideos(videos) {
+  const container = document.getElementById("videos-container");
+  container.innerHTML = "";
+  videoList = videos || [];
+  currentVideoIndex = 0;
+
+  if (videoList.length === 0) {
+    container.innerHTML = `
+      <div class="empty-box">
+        <p>🎬 <strong>新歓動画データがまだありません</strong></p>
+        <p>スプレッドシートの「新歓動画」シートに動画タイトルとYouTube URLを入力してください。</p>
+      </div>`;
+    return;
+  }
+
+  const sliderBox = document.createElement("div");
+  sliderBox.className = "video-slider-container";
+
+  videoList.forEach((v, idx) => {
+    const ytid = extractYouTubeId(v.url);
+    const slide = document.createElement("div");
+    slide.className = `video-slide ${idx === 0 ? "active" : ""}`;
+    slide.id = `video-slide-${idx}`;
+
+    slide.innerHTML = `
+      <div class="video-iframe-wrapper">
+        <iframe src="https://www.youtube.com/embed/${ytid}" allowfullscreen></iframe>
+      </div>
+      <div class="video-caption-box">
+        <h4>${v.title}</h4>
+        <p>${v.detail || ""}</p>
+      </div>
+    `;
+    sliderBox.appendChild(slide);
+  });
+
+  if (videoList.length > 1) {
+    const controls = document.createElement("div");
+    controls.className = "slider-controls";
+    controls.innerHTML = `
+      <button class="slider-btn" onclick="prevVideo()">◀</button>
+      <span class="slider-indicator" id="video-indicator">1 / ${videoList.length}</span>
+      <button class="slider-btn" onclick="nextVideo()">▶</button>
+    `;
+    sliderBox.appendChild(controls);
+  }
+
+  container.appendChild(sliderBox);
+}
+
+function prevVideo() {
+  if (videoList.length <= 1) return;
+  document.getElementById(`video-slide-${currentVideoIndex}`).classList.remove("active");
+  currentVideoIndex = (currentVideoIndex - 1 + videoList.length) % videoList.length;
+  document.getElementById(`video-slide-${currentVideoIndex}`).classList.add("active");
+  document.getElementById("video-indicator").textContent = `${currentVideoIndex + 1} / ${videoList.length}`;
+}
+
+function nextVideo() {
+  if (videoList.length <= 1) return;
+  document.getElementById(`video-slide-${currentVideoIndex}`).classList.remove("active");
+  currentVideoIndex = (currentVideoIndex + 1) % videoList.length;
+  document.getElementById(`video-slide-${currentVideoIndex}`).classList.add("active");
+  document.getElementById("video-indicator").textContent = `${currentVideoIndex + 1} / ${videoList.length}`;
+}
+
+// ページ読み込み時に自動実行
+window.addEventListener("DOMContentLoaded", fetchData);
+</script>
+
+</body>
+</html>

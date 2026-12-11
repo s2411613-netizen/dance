@@ -177,6 +177,11 @@ section{
   font-weight:bold;
 }
 
+.bronze{
+  color:#b87333;
+  font-weight:bold;
+}
+
 .event-link{
   display:inline-block;
   margin-top:6px;
@@ -517,7 +522,7 @@ footer{
 <section>
 <h3 class="section-title">年度別大会結果</h3>
 
-<div class="accordion">
+<div class="accordion" id="results-accordion-container">
   <button class="accordion-btn" onclick="toggleAccordion('a2026')">▶ 2026年度</button>
   <div class="accordion-content" id="a2026">
     
@@ -1355,6 +1360,7 @@ function toggleAccordion(id){
   const contents = document.querySelectorAll('.accordion-content');
   const buttons = document.querySelectorAll('.accordion-btn');
   const target = document.getElementById(id);
+  if(!target) return;
   const isOpen = target.classList.contains('open');
 
   contents.forEach(function(content){
@@ -1367,15 +1373,18 @@ function toggleAccordion(id){
 
   if(!isOpen){
     target.classList.add('open');
-    const activeBtn = document.querySelector('[onclick="toggleAccordion(\'' + id + '\')"]');
-    activeBtn.innerHTML = activeBtn.innerHTML.replace('▶','▼');
+    const parent = target.parentElement;
+    const btn = (parent && parent.querySelector('.accordion-btn')) || document.querySelector(`[onclick*="${id}"]`);
+    if(btn){
+      btn.innerHTML = btn.innerHTML.replace('▶','▼');
+    }
   }
 }
 
 /* ロゴ付き幕演出＋フェードイン */
-window.addEventListener("DOMContentLoaded", function(){
+function initOpening(){
   const opening = document.getElementById("opening");
-
+  if(!opening) return;
   setTimeout(function(){
     opening.classList.add("open");
   }, 500);
@@ -1387,8 +1396,147 @@ window.addEventListener("DOMContentLoaded", function(){
   setTimeout(function(){
     opening.style.display = "none";
   }, 2000);
-});
+}
 
+if(document.readyState === "loading"){
+  window.addEventListener("DOMContentLoaded", initOpening);
+} else {
+  initOpening();
+}
+
+/* ===== スプレッドシート CMS 自動連携（大会結果） ===== */
+(function(){
+  const CMS_API = "https://script.google.com/macros/s/AKfycbzebGYEbJkzCQdGULWV9bpE8-pRiCsqkjeeNZSkU8mCE8jAk_gWa4hNuquwXz9AW49G/exec";
+  const CACHE_KEY = "uec_dance_cms_data_v2";
+
+  function formatRank(rankStr){
+    if(!rankStr) return '';
+    const s = String(rankStr).trim();
+    if(!s) return '';
+    if(s.includes('優勝') || s.includes('1位') || s.includes('🥇')){
+      return `<span class="gold">${s}</span>`;
+    }
+    if(s.includes('準優勝') || s.includes('2位') || s.includes('🥈')){
+      return `<span class="silver">${s}</span>`;
+    }
+    if(s.includes('3位') || s.includes('🥉')){
+      return `<span class="bronze">${s}</span>`;
+    }
+    return s;
+  }
+
+  function renderTournamentCard(tourney){
+    if(!tourney || !tourney.name || !tourney.name.trim()) return '';
+    if(tourney.name.trim() === 'おお') return ''; // テスト用行の除外
+
+    let metaHtml = '<div class="event-meta">';
+    if(tourney.date && tourney.date.trim() && tourney.date !== '００') metaHtml += `<p>開催日時：${tourney.date}</p>`;
+    if(tourney.place && tourney.place.trim() && tourney.place !== '００') metaHtml += `<p>開催場所：${tourney.place}</p>`;
+    if(tourney.teamRank && tourney.teamRank.trim() && tourney.teamRank !== '００') metaHtml += `<p>団体の部：${formatRank(tourney.teamRank)}</p>`;
+    if(tourney.fmRank && tourney.fmRank.trim() && tourney.fmRank !== '００') metaHtml += `<p>FMの部：${formatRank(tourney.fmRank)}</p>`;
+    metaHtml += '</div>';
+
+    let sectionsHtml = '';
+    (tourney.sections || []).forEach(sec => {
+      if(!sec || !sec.subtitle || sec.subtitle === '００') return;
+      const validRows = (sec.rows || []).filter(r => r && (r.item !== '００' || r.couple !== '００'));
+      if(!validRows.length) return;
+
+      sectionsHtml += `<div class="result-subtitle">${sec.subtitle}</div>`;
+      sectionsHtml += '<table class="result-table"><tr><th>種目</th><th>カップル</th><th>成績</th></tr>';
+      validRows.forEach(r => {
+        const item = r.item || '-';
+        const couple = r.couple || '-';
+        let tdClass = '';
+        if(r.rank && (r.rank.includes('優勝') || r.rank.includes('1位') || r.rank.includes('🥇'))) tdClass = ' class="gold"';
+        else if(r.rank && (r.rank.includes('準優勝') || r.rank.includes('2位') || r.rank.includes('🥈'))) tdClass = ' class="silver"';
+        else if(r.rank && (r.rank.includes('3位') || r.rank.includes('🥉'))) tdClass = ' class="bronze"';
+
+        sectionsHtml += `<tr><td>${item}</td><td>${couple}</td><td${tdClass}>${r.rank || '-'}</td></tr>`;
+      });
+      sectionsHtml += '</table>';
+    });
+
+    let linkHtml = '';
+    if(tourney.videoUrl && tourney.videoUrl.trim()){
+      linkHtml = `<a class="event-link" href="${tourney.videoUrl}" target="_blank" rel="noopener">▶ 試合動画はこちら</a>`;
+    }
+
+    return `<div class="event-card"><h4>${tourney.name}</h4>${metaHtml}${sectionsHtml}${linkHtml}</div>`;
+  }
+
+  function applyData(data){
+    if(!data || !data.results || typeof data.results !== "object") return;
+    const baseAccordion2026 = document.getElementById("results-accordion-container");
+    if(!baseAccordion2026 || !baseAccordion2026.parentNode) return;
+    const sectionParent = baseAccordion2026.parentNode;
+
+    // スプレッドシートにある年度を降順ソート
+    const years = Object.keys(data.results).sort().reverse();
+    years.forEach(year => {
+      const tourneyList = data.results[year];
+      if(!Array.isArray(tourneyList) || tourneyList.length === 0) return;
+
+      const renderedCards = tourneyList.map(renderTournamentCard).filter(c => c.length > 0).join("");
+      if(!renderedCards) return; // 有効なカードが1件もなければスキップ
+
+      const targetId = "a" + year;
+      let targetContent = document.getElementById(targetId);
+
+      // 既存の年度要素（例: 2026年度）があれば中身をスプレッドシートデータで最新化
+      if(targetContent){
+        targetContent.innerHTML = renderedCards;
+      } else {
+        // 新しい年度（2027年など）が追加された場合は独立した .accordion ボックスを作成
+        const wrapperId = "accordion-wrapper-" + year;
+        let existingWrapper = document.getElementById(wrapperId);
+
+        if(existingWrapper){
+          const contentDiv = existingWrapper.querySelector(".accordion-content");
+          if(contentDiv) contentDiv.innerHTML = renderedCards;
+        } else {
+          const newWrapper = document.createElement("div");
+          newWrapper.className = "accordion";
+          newWrapper.id = wrapperId;
+
+          const newBtn = document.createElement("button");
+          newBtn.className = "accordion-btn";
+          newBtn.setAttribute("onclick", `toggleAccordion('${targetId}')`);
+          newBtn.textContent = `▶ ${year}年度`;
+
+          const newContent = document.createElement("div");
+          newContent.className = "accordion-content";
+          newContent.id = targetId;
+          newContent.innerHTML = renderedCards;
+
+          newWrapper.appendChild(newBtn);
+          newWrapper.appendChild(newContent);
+
+          sectionParent.insertBefore(newWrapper, baseAccordion2026);
+        }
+      }
+    });
+  }
+
+  // キャッシュがあれば即時適用
+  const cached = sessionStorage.getItem(CACHE_KEY);
+  if(cached){
+    try { applyData(JSON.parse(cached)); } catch(e){}
+  }
+
+  // 最新データの非同期フェッチ
+  fetch(CMS_API)
+    .then(res => res.json())
+    .then(data => {
+      if(data && data.status === "success"){
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        applyData(data);
+      }
+    })
+    .catch(err => {
+      console.log("CMS results load fallback:", err);
+    });
+})();
 </script>
 
 </body>
