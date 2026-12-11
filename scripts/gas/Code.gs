@@ -7,6 +7,9 @@
  * - 「写真管理」
  * - 「information管理」
  * - 「新歓動画」
+ * - 「リンク・基本設定」
+ * - 「活動日程」
+ * - 「よくある質問」
  */
 
 function doGet(e) {
@@ -18,7 +21,10 @@ function doGet(e) {
       results: loadResults_(ss),
       images: loadImages_(ss),
       information: loadInformation_(ss),
-      videos: loadVideos_(ss)
+      videos: loadVideos_(ss),
+      settings: loadSettings_(ss),
+      schedule: loadSchedule_(ss),
+      faq: loadFaq_(ss)
     };
     return ContentService.createTextOutput(JSON.stringify(payload))
       .setMimeType(ContentService.MimeType.JSON);
@@ -66,8 +72,7 @@ function loadResults_(ss) {
       // 完全空行はスキップ
       if (isRowEmpty_(row)) continue;
 
-      var yearStr = formatCellText_(row[0]);
-      if (!yearStr) yearStr = fallbackYear || lastYear;
+      var yearStr = fallbackYear || formatCellText_(row[0]) || lastYear;
       if (!yearStr) continue;
       yearStr = toHalfWidthDigits_(yearStr).replace(/[^0-9]/g, "");
       if (!yearStr) continue;
@@ -255,6 +260,73 @@ function loadVideos_(ss) {
       title: title,
       url: url,
       detail: detail
+    });
+  }
+
+  list.sort(function (a, b) {
+    return a.order - b.order;
+  });
+  return list;
+}
+
+/**
+ * 「リンク・基本設定」シートを読み込み（設定ID -> 設定値のマップ）
+ */
+function loadSettings_(ss) {
+  var sheet = ss.getSheetByName("リンク・基本設定");
+  var settings = {};
+  if (!sheet) return settings;
+
+  var values = sheet.getDataRange().getValues();
+  for (var i = 1; i < values.length; i++) {
+    var key = formatCellText_(values[i][0]);
+    var val = formatCellText_(values[i][2]);
+    if (!key || !val) continue;
+    settings[key] = val;
+  }
+  return settings;
+}
+
+/**
+ * 「活動日程」シートを読み込み（曜日・内容の配列）
+ */
+function loadSchedule_(ss) {
+  var sheet = ss.getSheetByName("活動日程");
+  var list = [];
+  if (!sheet) return list;
+
+  var values = sheet.getDataRange().getValues();
+  for (var i = 1; i < values.length; i++) {
+    var day = formatCellText_(values[i][0]);
+    var content = formatCellText_(values[i][1]);
+    if (!day && !content) continue;
+    list.push({
+      day: day,
+      content: content
+    });
+  }
+  return list;
+}
+
+/**
+ * 「よくある質問」シートを読み込み（公開フラグTRUEのみ・表示順昇順）
+ */
+function loadFaq_(ss) {
+  var sheet = ss.getSheetByName("よくある質問");
+  var list = [];
+  if (!sheet) return list;
+
+  var values = sheet.getDataRange().getValues();
+  for (var i = 1; i < values.length; i++) {
+    var orderNum = Number(values[i][0]) || i;
+    var q = formatCellText_(values[i][1]);
+    var a = formatCellText_(values[i][2]);
+    var isPublic = isTrueFlag_(values[i][3]);
+    if (!isPublic || !q) continue;
+    list.push({
+      order: orderNum,
+      q: q,
+      a: a
     });
   }
 

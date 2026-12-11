@@ -1348,7 +1348,7 @@ footer{
 
 <a href="https://tobugakuren.com/" target="_blank">東部日本学生競技ダンス連盟</a>
 <a href="https://feliciakai.official.jp/" target="_blank">OB会/フェリシア会</a>
-<a href="https://www.youtube.com/@UEC-Ballroom-2026" target="_blank">公式Youtube</a>
+<a href="https://www.youtube.com/@UEC-Ballroom-2026" target="_blank" data-cms-link="youtube_official">公式Youtube</a>
 <a href="oldindex.html">電気通信大学競技ダンス部旧website</a>
 </div>
 
@@ -1407,7 +1407,7 @@ if(document.readyState === "loading"){
 /* ===== スプレッドシート CMS 自動連携（大会結果） ===== */
 (function(){
   const CMS_API = "https://script.google.com/macros/s/AKfycbzebGYEbJkzCQdGULWV9bpE8-pRiCsqkjeeNZSkU8mCE8jAk_gWa4hNuquwXz9AW49G/exec";
-  const CACHE_KEY = "uec_dance_cms_data_v2";
+  const CACHE_KEY = "uec_dance_cms_data_v3";
 
   function formatRank(rankStr){
     if(!rankStr) return '';
@@ -1487,7 +1487,26 @@ if(document.readyState === "loading"){
   }
 
   function applyData(data){
-    if(!data || !data.results || typeof data.results !== "object") return;
+    if(!data) return;
+
+    // 共通背景画像の反映
+    if(data.images && typeof data.images === "object"){
+      const bgData = data.images["FM6 または bg"] || data.images["bg"] || data.images["FM6"];
+      if(bgData && bgData.url){
+        const bgEl = document.querySelector(".bg");
+        if(bgEl) bgEl.style.backgroundImage = `url("${bgData.url}")`;
+      }
+    }
+
+    // リンク・基本設定の反映
+    if(data.settings && typeof data.settings === "object"){
+      document.querySelectorAll("[data-cms-link]").forEach(a => {
+        const key = a.getAttribute("data-cms-link");
+        if(data.settings[key]) a.href = data.settings[key];
+      });
+    }
+
+    if(!data.results || typeof data.results !== "object") return;
     const baseAccordion2026 = document.getElementById("results-accordion-container");
     if(!baseAccordion2026 || !baseAccordion2026.parentNode) return;
     const sectionParent = baseAccordion2026.parentNode;

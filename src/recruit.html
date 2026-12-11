@@ -536,8 +536,8 @@ footer{
 <h3 class="section-title">SNS</h3>
 
 <div class="sns">
-<a href="https://x.com/uec20ballroom" class="twitter" target="_blank">電気通信大学新歓アカウント（X）</a>
-<a href="https://www.instagram.com/jwcpe.ballroom/" class="insta" target="_blank">日本女子体育大学アカウント（Instagram）</a>
+<a href="https://x.com/uec20ballroom" class="twitter" target="_blank" data-cms-link="sns_x">電気通信大学新歓アカウント（X）</a>
+<a href="https://www.instagram.com/jwcpe.ballroom/" class="insta" target="_blank" data-cms-link="sns_instagram">日本女子体育大学アカウント（Instagram）</a>
 </div>
 </section>
 
@@ -545,7 +545,7 @@ footer{
 <h3 class="section-title">新歓LINE OpenChat</h3>
 <p>新歓情報や体験会の案内を受け取れます。まずは気軽に参加してください。</p>
 
-<a href="https://line.me/ti/g2/XXXXXXXX" class="line-button" target="_blank">
+<a href="https://line.me/ti/g2/XXXXXXXX" class="line-button" target="_blank" data-cms-link="line_openchat">
 LINE OpenChatに参加する
 </a>
 </section>
@@ -553,6 +553,7 @@ LINE OpenChatに参加する
 <section class="fade">
 <h3 class="section-title">よくある質問</h3>
 
+<div id="faq-list">
 <div class="qa-box">
 <h4>Q. 未経験でも大丈夫ですか？</h4>
 <p>A. 大丈夫です。部員の多くが大学から始めています。</p>
@@ -577,13 +578,14 @@ LINE OpenChatに参加する
 <h4>Q. 費用はどのくらいかかりますか？</h4>
 <p>A. 部費やシューズ代などがあります。詳細は説明会や体験会で案内します。</p>
 </div>
+</div>
 </section>
 
 <section class="fade" id="form">
 <h3 class="section-title" >参加・お問い合わせ</h3>
 <p>見学・体験参加・質問などはこちらからお願いします。</p>
 <p style="margin-top:16px;">
-<a href="https://docs.google.com/forms/d/e/1FAIpQLScTRVp-8jiIPVV5gc6dXymhLVwoET70Z2X2nF1kp-92sSd2yA/viewform?usp=header" class="line-button" style="background:#0d2c54;">お問い合わせページへ</a>
+<a href="https://docs.google.com/forms/d/e/1FAIpQLScTRVp-8jiIPVV5gc6dXymhLVwoET70Z2X2nF1kp-92sSd2yA/viewform?usp=header" class="line-button" style="background:#0d2c54;" data-cms-link="form_recruit">お問い合わせページへ</a>
 </p>
 </p>
 </section>
@@ -593,7 +595,7 @@ LINE OpenChatに参加する
 <h3>関連リンク</h3>
 <a href="https://tobugakuren.com/" target="_blank">東部日本学生競技ダンス連盟</a>
 <a href="https://feliciakai.official.jp/" target="_blank">OB会/フェリシア会</a>
-<a href="https://www.youtube.com/@UEC-Ballroom-2026" target="_blank">公式Youtube</a>
+<a href="https://www.youtube.com/@UEC-Ballroom-2026" target="_blank" data-cms-link="youtube_official">公式Youtube</a>
 <a href="oldindex.html">電気通信大学競技ダンス部旧website</a>
 </div>
 
@@ -649,10 +651,10 @@ document.addEventListener('DOMContentLoaded', () => {
 window.addEventListener('scroll', checkFade);
 window.addEventListener('load', checkFade);
 
-/* ===== スプレッドシート CMS 自動連携（新歓動画・画像） ===== */
+/* ===== スプレッドシート CMS 自動連携（新歓動画・画像・FAQ・リンク） ===== */
 (function(){
   const CMS_API = "https://script.google.com/macros/s/AKfycbzebGYEbJkzCQdGULWV9bpE8-pRiCsqkjeeNZSkU8mCE8jAk_gWa4hNuquwXz9AW49G/exec";
-  const CACHE_KEY = "uec_dance_cms_data";
+  const CACHE_KEY = "uec_dance_cms_data_v3";
 
   function extractYouTubeId(url){
     if(!url) return "";
@@ -677,7 +679,7 @@ window.addEventListener('load', checkFade);
   function applyData(data){
     if(!data) return;
 
-    // 1. スケジュール画像などの反映
+    // 1. スケジュール画像・共通背景画像の反映
     if(data.images && typeof data.images === "object"){
       document.querySelectorAll("[data-image-key]").forEach(img => {
         const key = img.getAttribute("data-image-key");
@@ -686,6 +688,40 @@ window.addEventListener('load', checkFade);
           img.src = imgData.url;
           if(imgData.alt) img.alt = imgData.alt;
         }
+      });
+      const bgData = data.images["FM6 または bg"] || data.images["bg"] || data.images["FM6"];
+      if(bgData && bgData.url){
+        const bgEl = document.querySelector(".bg");
+        if(bgEl) bgEl.style.backgroundImage = `url("${bgData.url}")`;
+      }
+    }
+
+    // 2. よくある質問（FAQ）の反映
+    if(Array.isArray(data.faq) && data.faq.length > 0){
+      const faqList = document.getElementById("faq-list");
+      if(faqList){
+        faqList.innerHTML = "";
+        data.faq.forEach(item => {
+          const box = document.createElement("div");
+          box.className = "qa-box";
+          const h4 = document.createElement("h4");
+          const p = document.createElement("p");
+          const qText = String(item.q || "").trim();
+          const aText = String(item.a || "").trim();
+          h4.textContent = /^Q[\.\s．]/i.test(qText) ? qText : `Q. ${qText}`;
+          p.textContent = /^A[\.\s．]/i.test(aText) ? aText : `A. ${aText}`;
+          box.appendChild(h4);
+          box.appendChild(p);
+          faqList.appendChild(box);
+        });
+      }
+    }
+
+    // 3. リンク・基本設定の反映
+    if(data.settings && typeof data.settings === "object"){
+      document.querySelectorAll("[data-cms-link]").forEach(a => {
+        const key = a.getAttribute("data-cms-link");
+        if(data.settings[key]) a.href = data.settings[key];
       });
     }
 

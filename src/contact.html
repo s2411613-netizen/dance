@@ -484,11 +484,11 @@ footer{
 </div>
 
 <div class="cta-box">
-  <a href="https://docs.google.com/forms/d/e/1FAIpQLSdqh1mKEF1elBn6eaQP3umA9lSc3a0Rr7I4q9zpJMpG3s2dSQ/viewform?usp=publish-editor" target="_blank" class="cta-button">
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLSdqh1mKEF1elBn6eaQP3umA9lSc3a0Rr7I4q9zpJMpG3s2dSQ/viewform?usp=publish-editor" target="_blank" class="cta-button" data-cms-link="form_contact">
     Googleフォームでお問い合わせ
   </a>
   <br>
-  <a href="https://docs.google.com/forms/d/e/1FAIpQLSdqh1mKEF1elBn6eaQP3umA9lSc3a0Rr7I4q9zpJMpG3s2dSQ/viewform?usp=publish-editor" target="_blank" class="sub-button">
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLSdqh1mKEF1elBn6eaQP3umA9lSc3a0Rr7I4q9zpJMpG3s2dSQ/viewform?usp=publish-editor" target="_blank" class="sub-button" data-cms-link="form_contact">
     フォームが開けない場合はこちら
   </a>
 </div>
@@ -499,7 +499,7 @@ footer{
 
 <div class="email-box">
   <p>メールでのご連絡はこちら</p>
-  <p><a href="mailto:uec.danceclub@gmail.com">uec.danceclub@gmail.com</a></p>
+  <p><a href="mailto:uec.danceclub@gmail.com" data-cms-email="contact_email">uec.danceclub@gmail.com</a></p>
   <p style="margin-top:10px;">
     件名の例：<br>
     「見学希望」<br>
@@ -561,6 +561,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
 window.addEventListener('scroll', checkFade);
 window.addEventListener('load', checkFade);
+
+/* ===== スプレッドシート CMS 自動連携（フォーム・メール・背景） ===== */
+(function(){
+  const CMS_API = "https://script.google.com/macros/s/AKfycbzebGYEbJkzCQdGULWV9bpE8-pRiCsqkjeeNZSkU8mCE8jAk_gWa4hNuquwXz9AW49G/exec";
+  const CACHE_KEY = "uec_dance_cms_data_v3";
+
+  function applyData(data){
+    if(!data) return;
+
+    if(data.images && typeof data.images === "object"){
+      const bgData = data.images["FM6 または bg"] || data.images["bg"] || data.images["FM6"];
+      if(bgData && bgData.url){
+        const bgEl = document.querySelector(".bg");
+        if(bgEl) bgEl.style.backgroundImage = `url("${bgData.url}")`;
+      }
+    }
+
+    if(data.settings && typeof data.settings === "object"){
+      document.querySelectorAll("[data-cms-link]").forEach(a => {
+        const key = a.getAttribute("data-cms-link");
+        if(data.settings[key]) a.href = data.settings[key];
+      });
+      document.querySelectorAll("[data-cms-email]").forEach(a => {
+        const key = a.getAttribute("data-cms-email");
+        if(data.settings[key]){
+          a.href = `mailto:${data.settings[key]}`;
+          a.textContent = data.settings[key];
+        }
+      });
+    }
+  }
+
+  const cached = sessionStorage.getItem(CACHE_KEY);
+  if(cached){
+    try { applyData(JSON.parse(cached)); } catch(e){}
+  }
+
+  fetch(CMS_API)
+    .then(res => res.json())
+    .then(data => {
+      if(data && data.status === "success"){
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        applyData(data);
+      }
+    })
+    .catch(err => {
+      console.log("CMS contact load fallback:", err);
+    });
+})();
 
 </script>
 

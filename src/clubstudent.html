@@ -410,7 +410,7 @@
   <section class="fade">
     <h3 class="section-title">お知らせ</h3>
 
-    <div class="notice">
+    <div class="notice" id="club-notice">
       ・現在重要な連絡はLINEグループを優先してください<br>
       ・資料は随時更新されます
     </div>
@@ -436,7 +436,7 @@
 
           <p>
             <a href="https://drive.google.com/drive/folders/1kCKzSNgoe10VRHQbCWmRwxMVEvktS-3y?usp=sharing"
-              target="_blank">
+              target="_blank" data-cms-link="club_drive">
 
               ▶ 部員用Google Driveを開く
 
@@ -514,6 +514,60 @@
 
     window.addEventListener('scroll', checkFade);
     window.addEventListener('load', checkFade);
+
+    /* ===== スプレッドシート CMS 自動連携（部員用お知らせ・リンク・背景） ===== */
+    (function () {
+      const CMS_API = "https://script.google.com/macros/s/AKfycbzebGYEbJkzCQdGULWV9bpE8-pRiCsqkjeeNZSkU8mCE8jAk_gWa4hNuquwXz9AW49G/exec";
+      const CACHE_KEY = "uec_dance_cms_data_v3";
+
+      function applyData(data) {
+        if (!data) return;
+
+        if (data.images && typeof data.images === "object") {
+          const bgData = data.images["FM6 または bg"] || data.images["bg"] || data.images["FM6"];
+          if (bgData && bgData.url) {
+            const bgEl = document.querySelector(".bg");
+            if (bgEl) bgEl.style.backgroundImage = `url("${bgData.url}")`;
+          }
+        }
+
+        if (data.settings && typeof data.settings === "object") {
+          document.querySelectorAll("[data-cms-link]").forEach(a => {
+            const key = a.getAttribute("data-cms-link");
+            if (data.settings[key]) a.href = data.settings[key];
+          });
+
+          if (data.settings.club_notice) {
+            const noticeEl = document.getElementById("club-notice");
+            if (noticeEl) {
+              noticeEl.innerHTML = "";
+              const lines = String(data.settings.club_notice).split(/\r?\n|\|/);
+              lines.forEach((line, idx) => {
+                noticeEl.appendChild(document.createTextNode(line.trim()));
+                if (idx < lines.length - 1) noticeEl.appendChild(document.createElement("br"));
+              });
+            }
+          }
+        }
+      }
+
+      const cached = sessionStorage.getItem(CACHE_KEY);
+      if (cached) {
+        try { applyData(JSON.parse(cached)); } catch (e) {}
+      }
+
+      fetch(CMS_API)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.status === "success") {
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify(data));
+            applyData(data);
+          }
+        })
+        .catch(err => {
+          console.log("CMS clubstudent load fallback:", err);
+        });
+    })();
 
   </script>
 </body>

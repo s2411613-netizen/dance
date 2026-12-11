@@ -852,7 +852,7 @@ footer{
 <section class="schedule" id="schedule">
 <h2 class="section-title">活動日程</h2>
 
-<table>
+<table id="schedule-table">
 <tr>
 <th>曜日</th>
 <th>内容</th>
@@ -934,7 +934,7 @@ footer{
 
 <a href="https://tobugakuren.com/" target="_blank">東部日本学生競技ダンス連盟</a>
 <a href="https://feliciakai.official.jp/" target="_blank">OB会/フェリシア会</a>
-<a href="https://www.youtube.com/@UEC-Ballroom-2026" target="_blank">公式Youtube</a>
+<a href="https://www.youtube.com/@UEC-Ballroom-2026" target="_blank" data-cms-link="youtube_official">公式Youtube</a>
 <a href="oldindex.html">電気通信大学競技ダンス部旧website</a>
 </div>
 
@@ -1048,7 +1048,7 @@ window.addEventListener('load', checkFade);
 /* ===== スプレッドシート CMS 自動連携 ===== */
 (function(){
   const CMS_API = "https://script.google.com/macros/s/AKfycbzebGYEbJkzCQdGULWV9bpE8-pRiCsqkjeeNZSkU8mCE8jAk_gWa4hNuquwXz9AW49G/exec";
-  const CACHE_KEY = "uec_dance_cms_data";
+  const CACHE_KEY = "uec_dance_cms_data_v3";
 
   function applyData(data){
     if(!data) return;
@@ -1073,7 +1073,7 @@ window.addEventListener('load', checkFade);
       }
     }
 
-    // 2. 写真・キャプションの反映（新ID: W と 旧ID: W2026 の両方に自動対応）
+    // 2. 写真・キャプション・共通背景画像の反映（新ID: W と 旧ID: W2026 の両方に自動対応）
     if(data.images && typeof data.images === "object"){
       document.querySelectorAll("[data-image-key]").forEach(img => {
         const key = img.getAttribute("data-image-key");
@@ -1090,6 +1090,41 @@ window.addEventListener('load', checkFade);
         if(imgData && imgData.caption){
           cap.textContent = imgData.caption;
         }
+      });
+
+      const bgData = data.images["FM6 または bg"] || data.images["bg"] || data.images["FM6"];
+      if(bgData && bgData.url){
+        const bgEl = document.querySelector(".bg");
+        if(bgEl) bgEl.style.backgroundImage = `url("${bgData.url}")`;
+      }
+    }
+
+    // 3. 活動日程の反映
+    if(Array.isArray(data.schedule) && data.schedule.length > 0){
+      const table = document.getElementById("schedule-table");
+      if(table){
+        table.innerHTML = "";
+        const headerTr = document.createElement("tr");
+        headerTr.innerHTML = "<th>曜日</th><th>内容</th>";
+        table.appendChild(headerTr);
+        data.schedule.forEach(row => {
+          const tr = document.createElement("tr");
+          const tdDay = document.createElement("td");
+          const tdContent = document.createElement("td");
+          tdDay.textContent = row.day || "";
+          tdContent.textContent = row.content || "";
+          tr.appendChild(tdDay);
+          tr.appendChild(tdContent);
+          table.appendChild(tr);
+        });
+      }
+    }
+
+    // 4. リンク・基本設定の反映
+    if(data.settings && typeof data.settings === "object"){
+      document.querySelectorAll("[data-cms-link]").forEach(a => {
+        const key = a.getAttribute("data-cms-link");
+        if(data.settings[key]) a.href = data.settings[key];
       });
     }
   }
